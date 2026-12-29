@@ -1045,7 +1045,26 @@ footer strong {color:var(--gold)}
     <button class="modal-btn" onclick="closeModal('productModal')">Close</button>
   </div>
 </div>
+<!-- W.M.S SUPABASE CONNECTION -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
 
+<script>
+  if (
+    window.supabase &&
+    window.WMS_SUPABASE_URL &&
+    window.WMS_SUPABASE_KEY
+  ) {
+    window.wmsClient = window.supabase.createClient(
+      window.WMS_SUPABASE_URL,
+      window.WMS_SUPABASE_KEY
+    );
+
+    console.log("W.M.S Supabase connected.");
+  } else {
+    console.error("W.M.S Supabase configuration missing.");
+  }
+</script>
 <script>
 /* PHASE 1: STOREFRONT FRONT-END ONLY. SUPABASE WILL BE CONNECTED IN PHASE 2. */
 
