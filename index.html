@@ -1638,6 +1638,56 @@ function showDetails(title,description) {
   openModal("productModal");
 }
 
+/* W.M.S CUSTOMER SESSION DETECTION */
+
+window.wmsCurrentSession = null;
+window.wmsCurrentUser = null;
+
+async function initializeWmsSession() {
+  if (!window.wmsClient) {
+    console.error("W.M.S Supabase client unavailable.");
+    return;
+  }
+
+  try {
+    const { data, error } =
+      await window.wmsClient.auth.getSession();
+
+    if (error) throw error;
+
+    window.wmsCurrentSession = data.session;
+    window.wmsCurrentUser = data.session
+      ? data.session.user
+      : null;
+
+    console.log(
+      window.wmsCurrentUser
+        ? "W.M.S customer session restored."
+        : "No active W.M.S customer session."
+    );
+
+  } catch (error) {
+    console.error("W.M.S session detection error:", error);
+  }
+}
+
+if (window.wmsClient) {
+  window.wmsClient.auth.onAuthStateChange(
+    (event, session) => {
+      window.wmsCurrentSession = session;
+      window.wmsCurrentUser = session
+        ? session.user
+        : null;
+
+      console.log("W.M.S authentication event:", event);
+    }
+  );
+
+  initializeWmsSession();
+
+} else {
+  console.error("W.M.S Supabase client unavailable.");
+}
 </script>
 </body>
 </html>
