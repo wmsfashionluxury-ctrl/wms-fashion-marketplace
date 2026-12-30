@@ -2192,7 +2192,16 @@ async function initializeWmsSession() {
     window.wmsCurrentUser = data.session
       ? data.session.user
       : null;
+    
+    // Load unread notification count
 
+if (window.wmsCurrentUser) {
+  await loadWmsUnreadNotificationCount(
+    window.wmsCurrentUser.id
+  );
+} else {
+  updateWmsNotificationIndicator(0);
+}
     if (
   window.wmsCurrentUser &&
   sessionStorage.getItem("wmsLastView") === "account"
@@ -2213,6 +2222,7 @@ async function initializeWmsSession() {
   }
 }
 
+
 if (window.wmsClient) {
   window.wmsClient.auth.onAuthStateChange(
     (event, session) => {
@@ -2221,9 +2231,23 @@ if (window.wmsClient) {
         ? session.user
         : null;
 
+      if (window.wmsCurrentUser) {
+        loadWmsUnreadNotificationCount(
+          window.wmsCurrentUser.id
+        );
+      } else {
+        updateWmsNotificationIndicator(0);
+      }
+
       console.log("W.M.S authentication event:", event);
     }
   );
+
+  window.wmsSessionReady = initializeWmsSession();
+
+} else {
+  console.error("W.M.S Supabase client unavailable.");
+}
 
   window.wmsSessionReady = initializeWmsSession();
 
