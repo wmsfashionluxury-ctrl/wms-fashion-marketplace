@@ -1287,12 +1287,68 @@ function showLogin() {
   openModal("loginModal");
 }
 
-function demoAccount(event,type) {
+async function registerWmsAccount(event) {
   event.preventDefault();
 
-  alert(type === "register"
-    ? "The account screen is a front-end preview. Secure account creation will be enabled in Phase 2."
-    : "Sign-in is not active yet. Secure customer accounts will be enabled in Phase 2.");
+  if (!window.wmsClient) {
+    alert("Connection error. Please try again later.");
+    return;
+  }
+
+  const fullName = document.getElementById("registerFullName").value.trim();
+  const email = document.getElementById("registerEmail").value.trim();
+  const phone = document.getElementById("registerPhone").value.trim();
+  const password = document.getElementById("registerPassword").value;
+
+  if (!fullName || !email || !phone || !password) {
+    alert("Please complete all registration fields.");
+    return;
+  }
+
+  const button = event.target.querySelector('button[type="submit"]');
+  const originalText = button.textContent;
+
+  button.disabled = true;
+  button.textContent = "Creating Account...";
+
+  try {
+    const { data, error } = await window.wmsClient.auth.signUp({
+      email: email,
+      password: password,
+      options: {
+        data: {
+          full_name: fullName,
+          phone: phone
+        },
+        emailRedirectTo:
+          window.location.origin + window.location.pathname
+      }
+    });
+
+    if (error) throw error;
+
+    alert(
+      "Registration submitted successfully! Please check your email and click the confirmation link to activate your W.M.S account."
+    );
+
+    event.target.reset();
+
+  } catch (error) {
+    console.error("W.M.S registration error:", error);
+    alert("Registration failed: " + error.message);
+
+  } finally {
+    button.disabled = false;
+    button.textContent = originalText;
+  }
+}
+
+function demoAccount(event, type) {
+  event.preventDefault();
+
+  alert(
+    "Sign-in will be activated in the next development step."
+  );
 }
   /* MODALS */
 
