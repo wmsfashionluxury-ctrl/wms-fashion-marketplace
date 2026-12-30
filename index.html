@@ -1697,6 +1697,29 @@ function updateWmsNotificationIndicator(unreadCount) {
   }
 }
   
+/* W.M.S UNREAD NOTIFICATION COUNT */
+
+async function loadWmsUnreadNotificationCount(userId) {
+  if (!window.wmsClient || !userId) {
+    updateWmsNotificationIndicator(0);
+    return;
+  }
+
+  try {
+    const { count, error } = await window.wmsClient
+      .from("wms_notifications")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .eq("is_read", false);
+
+    if (error) throw error;
+
+    updateWmsNotificationIndicator(count || 0);
+
+  } catch (error) {
+    console.error("W.M.S unread notification error:", error);
+  }
+}
 
 function showCustomerDashboard() {
   const storefrontElements = document.querySelectorAll(
@@ -1778,7 +1801,7 @@ async function signOutWmsCustomer() {
 /* TEMPORARY SECTION CONNECTIONS */
 
 function openCustomerNotifications() {
-  showToast("Notifications will be connected in its own page.");
+  window.location.href = "./notifications.html";
 }
 
 function openCustomerProfile() {
