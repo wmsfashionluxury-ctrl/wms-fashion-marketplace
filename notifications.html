@@ -1,0 +1,391 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080808">
+
+  <title>Notifications | W.M.S Fashion & Luxurious Wears</title>
+
+  <style>
+    :root {
+      --bg: #080808;
+      --surface: #151515;
+      --text: #f5f5f5;
+      --muted: #999;
+      --gold: #d4af37;
+      --border: #292929;
+      --red: #ef3030;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, sans-serif;
+    }
+
+    .notification-page {
+      max-width: 750px;
+      min-height: 100vh;
+      margin: auto;
+      padding: 22px 18px 45px;
+    }
+
+    .notification-header {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .back-button {
+      border: 0;
+      background: transparent;
+      color: var(--gold);
+      font-size: 28px;
+      cursor: pointer;
+    }
+
+    .notification-header h1 {
+      font-size: 23px;
+      margin: 0;
+    }
+
+    .notification-subtitle {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 20px 0;
+    }
+
+    .notification-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .notification-item {
+      display: flex;
+      gap: 13px;
+      padding: 17px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .notification-item.unread {
+      border-left: 3px solid var(--gold);
+    }
+
+    .notification-symbol {
+      font-size: 23px;
+      color: var(--gold);
+    }
+
+    .notification-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .notification-title-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .notification-title {
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    .unread-dot {
+      width: 9px;
+      height: 9px;
+      min-width: 9px;
+      background: var(--red);
+      border-radius: 50%;
+    }
+
+    .notification-message {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 9px 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .notification-date {
+      color: #777;
+      font-size: 11px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 75px 15px;
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      color: var(--gold);
+    }
+
+    .empty-state h2 {
+      font-size: 19px;
+    }
+
+    .empty-state p {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .loading-state,
+    .error-state {
+      text-align: center;
+      padding: 55px 15px;
+      color: var(--muted);
+    }
+
+    .error-state {
+      color: #ff7777;
+    }
+
+    .retry-button {
+      margin-top: 15px;
+      padding: 11px 20px;
+      background: var(--gold);
+      color: #080808;
+      border: 0;
+      border-radius: 7px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="notification-page">
+
+  <header class="notification-header">
+
+    <button class="back-button"
+            onclick="goBackToAccount()"
+            aria-label="Back to My Account">
+      ←
+    </button>
+
+    <h1>Notifications</h1>
+
+  </header>
+
+  <p class="notification-subtitle">
+    Your latest account and shopping updates.
+  </p>
+
+  <main id="notificationList"
+        class="notification-list">
+
+    <div class="loading-state">
+      Loading your notifications...
+    </div>
+
+  </main>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./supabase-config.js"></script>
+
+<script>
+  let notificationClient = null;
+
+  function goBackToAccount() {
+    window.location.href = "./index.html";
+  }
+
+  function showNotificationError(message) {
+    const container =
+      document.getElementById("notificationList");
+
+    container.innerHTML = "";
+
+    const error = document.createElement("div");
+    error.className = "error-state";
+    error.textContent = message;
+
+    const retry = document.createElement("button");
+    retry.className = "retry-button";
+    retry.textContent = "Try Again";
+    retry.onclick = loadNotifications;
+
+    container.append(error, retry);
+  }
+
+  function formatNotificationDate(dateValue) {
+    return new Date(dateValue).toLocaleString([], {
+      dateStyle: "medium",
+      timeStyle: "short"
+    });
+  }
+
+  function renderNotifications(notifications) {
+    const container =
+      document.getElementById("notificationList");
+
+    container.innerHTML = "";
+
+    if (!notifications.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+
+      const icon = document.createElement("div");
+      icon.className = "empty-state-icon";
+      icon.textContent = "♧";
+
+      const heading = document.createElement("h2");
+      heading.textContent = "You're all caught up";
+
+      const message = document.createElement("p");
+      message.textContent =
+        "Your notifications will appear here when there is an update.";
+
+      empty.append(icon, heading, message);
+      container.appendChild(empty);
+      return;
+    }
+
+    notifications.forEach(notification => {
+      const item = document.createElement("article");
+      item.className =
+        "notification-item" +
+        (notification.is_read ? "" : " unread");
+
+      const symbol = document.createElement("div");
+      symbol.className = "notification-symbol";
+      symbol.textContent = "♧";
+
+      const content = document.createElement("div");
+      content.className = "notification-content";
+
+      const titleRow = document.createElement("div");
+      titleRow.className = "notification-title-row";
+
+      const title = document.createElement("div");
+      title.className = "notification-title";
+      title.textContent = notification.title;
+
+      titleRow.appendChild(title);
+
+      if (!notification.is_read) {
+        const dot = document.createElement("span");
+        dot.className = "unread-dot";
+        titleRow.appendChild(dot);
+      }
+
+      const message = document.createElement("p");
+      message.className = "notification-message";
+      message.textContent = notification.message;
+
+      const date = document.createElement("div");
+      date.className = "notification-date";
+      date.textContent =
+        formatNotificationDate(notification.created_at);
+
+      content.append(titleRow, message, date);
+      item.append(symbol, content);
+
+      if (!notification.is_read) {
+        item.onclick = () =>
+          markNotificationAsRead(notification.id);
+      }
+
+      container.appendChild(item);
+    });
+  }
+
+  async function markNotificationAsRead(notificationId) {
+    const { error } = await notificationClient
+      .from("wms_notifications")
+      .update({ is_read: true })
+      .eq("id", notificationId);
+
+    if (error) {
+      console.error("Notification update error:", error);
+      return;
+    }
+
+    await loadNotifications();
+  }
+
+  async function loadNotifications() {
+    const container =
+      document.getElementById("notificationList");
+
+    container.innerHTML =
+      '<div class="loading-state">Loading your notifications...</div>';
+
+    try {
+      const { data: sessionData, error: sessionError } =
+        await notificationClient.auth.getSession();
+
+      if (sessionError) throw sessionError;
+
+      const user = sessionData.session?.user;
+
+      if (!user) {
+        window.location.href = "./index.html";
+        return;
+      }
+
+      const { data, error } = await notificationClient
+        .from("wms_notifications")
+        .select("id, title, message, is_read, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+
+      renderNotifications(data || []);
+
+    } catch (error) {
+      console.error("W.M.S notification error:", error);
+      showNotificationError(
+        "We couldn't load your notifications. Please try again."
+      );
+    }
+  }
+
+  async function initializeNotifications() {
+    if (
+      !window.supabase ||
+      !window.WMS_SUPABASE_URL ||
+      !window.WMS_SUPABASE_KEY
+    ) {
+      showNotificationError(
+        "W.M.S connection is unavailable."
+      );
+      return;
+    }
+
+    notificationClient = window.supabase.createClient(
+      window.WMS_SUPABASE_URL,
+      window.WMS_SUPABASE_KEY
+    );
+
+    await loadNotifications();
+  }
+
+  initializeNotifications();
+</script>
+
+</body>
+</html>
