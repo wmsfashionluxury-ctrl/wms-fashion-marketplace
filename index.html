@@ -983,12 +983,45 @@ footer strong {color:var(--gold)}
     <h2>Create Your Account</h2>
     <p>Join W.M.S Fashion & Luxurious Wears.</p>
 
-    <form onsubmit="demoAccount(event,'register')">
-      <input type="text" placeholder="Full name" required>
-      <input type="email" placeholder="Email address" required>
-      <input type="tel" placeholder="Phone number" required>
-      <input type="password" placeholder="Create password" minlength="8" required>
-      <button class="modal-btn" type="submit">Create Account</button>
+    <form onsubmit="registerWmsAccount(event)">
+  <input
+    type="text"
+    id="registerFullName"
+    placeholder="Full name"
+    autocomplete="name"
+    required
+  >
+
+  <input
+    type="email"
+    id="registerEmail"
+    placeholder="Email address"
+    autocomplete="email"
+    required
+  >
+
+  <input
+    type="tel"
+    id="registerPhone"
+    placeholder="Phone number"
+    autocomplete="tel"
+    required
+  >
+
+  <input
+    type="password"
+    id="registerPassword"
+    placeholder="Create password"
+    minlength="8"
+    autocomplete="new-password"
+    pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,}"
+    title="Use at least 8 characters, including uppercase, lowercase, a number and a symbol."
+    required
+  >
+
+  <button class="modal-btn" type="submit">
+    Create Account
+  </button>
     </form>
 
     <div class="modal-link" onclick="showLogin()">
