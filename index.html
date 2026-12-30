@@ -1697,6 +1697,7 @@ function updateWmsNotificationIndicator(unreadCount) {
   }
 }
   
+
 function showCustomerDashboard() {
   const storefrontElements = document.querySelectorAll(
     "body > header, .promo-area, .ad-box, .search-area, #categories, #products, #deals, footer, .bottom-nav"
@@ -1709,6 +1710,9 @@ function showCustomerDashboard() {
   document.getElementById("customerDashboard").style.display = "block";
 
   document.body.style.paddingBottom = "0";
+
+  // Remember that the customer is viewing My Account
+  sessionStorage.setItem("wmsLastView", "account");
 
   const user = window.wmsCurrentUser;
 
@@ -1738,6 +1742,8 @@ function showStorefront() {
 /* BACK TO SHOPPING */
 
 function backToShopping() {
+  sessionStorage.removeItem("wmsLastView");
+
   showStorefront();
   setActive(0);
   window.scrollTo(0, 0);
@@ -1752,6 +1758,8 @@ async function signOutWmsCustomer() {
     const { error } = await window.wmsClient.auth.signOut();
 
     if (error) throw error;
+
+    sessionStorage.removeItem("wmsLastView");
 
     window.wmsCurrentUser = null;
     window.wmsCurrentSession = null;
@@ -2162,6 +2170,15 @@ async function initializeWmsSession() {
       ? data.session.user
       : null;
 
+    if (
+  window.wmsCurrentUser &&
+  sessionStorage.getItem("wmsLastView") === "account"
+) {
+  showCustomerDashboard();
+} else if (!window.wmsCurrentUser) {
+  sessionStorage.removeItem("wmsLastView");
+    }
+    
     console.log(
       window.wmsCurrentUser
         ? "W.M.S customer session restored."
