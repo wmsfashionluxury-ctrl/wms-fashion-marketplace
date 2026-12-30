@@ -1364,6 +1364,55 @@ async function registerWmsAccount(event) {
   }
 }
 
+async function loginWmsAccount(event) {
+  event.preventDefault();
+
+  if (!window.wmsClient) {
+    alert("Connection error. Please try again later.");
+    return;
+  }
+
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  if (!email || !password) {
+    alert("Please enter your email and password.");
+    return;
+  }
+
+  const button = event.target.querySelector('button[type="submit"]');
+  const originalText = button.textContent;
+
+  button.disabled = true;
+  button.textContent = "Signing In...";
+
+  try {
+    const { data, error } =
+      await window.wmsClient.auth.signInWithPassword({
+        email: email,
+        password: password
+      });
+
+    if (error) throw error;
+
+    alert("Welcome back to W.M.S!");
+
+    event.target.reset();
+    closeModal("loginModal");
+
+    // Refresh the page to load the signed-in account.
+    window.location.reload();
+
+  } catch (error) {
+    console.error("W.M.S login error:", error);
+    alert("Sign in failed: " + error.message);
+
+  } finally {
+    button.disabled = false;
+    button.textContent = originalText;
+  }
+}
+
 function demoAccount(event, type) {
   event.preventDefault();
 
