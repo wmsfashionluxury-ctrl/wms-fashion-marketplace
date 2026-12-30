@@ -569,6 +569,221 @@ footer strong {color:var(--gold)}
   .product-actions {flex-direction:column}
   .nav-item {font-size:9px}
 }
+  
+/* W.M.S CUSTOMER ACCOUNT DASHBOARD */
+
+#customerDashboard {
+  display: none;
+  min-height: calc(100vh - 20px);
+  background: var(--bg);
+  color: var(--text);
+  padding: 22px 5% 35px;
+  max-width: 850px;
+  margin: 0 auto;
+}
+
+.account-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+}
+
+.account-header h1 {
+  color: var(--text);
+  font-size: 29px;
+  font-family: Arial, sans-serif;
+}
+
+.account-header-actions {
+  display: flex;
+  gap: 18px;
+}
+
+.account-header-actions button {
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  font-size: 27px;
+  padding: 4px;
+}
+
+.account-welcome {
+  margin-bottom: 28px;
+}
+
+.account-welcome h2 {
+  font-size: 19px;
+  margin-bottom: 7px;
+}
+
+.account-welcome p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* NOTIFICATION CARD */
+
+.account-notification-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  padding: 21px;
+  margin-bottom: 28px;
+  cursor: pointer;
+}
+
+.account-notification-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.account-notification-heading h3 {
+  font-size: 20px;
+}
+
+.notification-new {
+  background: rgba(57, 255, 87, .12);
+  color: #39d66b;
+  padding: 6px 13px;
+  border-radius: 20px;
+  font-weight: bold;
+  font-size: 13px;
+}
+
+.notification-preview {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.notification-icon {
+  color: #39d66b;
+  font-size: 27px;
+}
+
+.notification-preview strong {
+  display: block;
+  font-size: 17px;
+  margin-bottom: 7px;
+}
+
+.notification-preview p,
+.notification-description {
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.notification-description {
+  margin-top: 17px;
+}
+
+/* ACCOUNT MENU */
+
+.account-menu {
+  border-top: 1px solid var(--border);
+}
+
+.account-menu-item {
+  width: 100%;
+  min-height: 115px;
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  background: transparent;
+  color: var(--text);
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  padding: 20px 2px;
+}
+
+.account-menu-icon {
+  width: 43px;
+  flex-shrink: 0;
+  font-size: 30px;
+  text-align: center;
+}
+
+.account-menu-text {
+  flex: 1;
+}
+
+.account-menu-text strong {
+  display: block;
+  font-size: 19px;
+  margin-bottom: 8px;
+}
+
+.account-menu-text small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.account-menu-arrow {
+  font-size: 30px;
+  font-weight: 300;
+  padding-right: 5px;
+}
+
+/* SIGN OUT */
+
+.account-signout {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  width: 100%;
+  padding: 25px 2px;
+  margin-top: 5px;
+  background: transparent;
+  border: 0;
+  color: #e54848;
+  font-size: 19px;
+  font-weight: bold;
+  text-align: left;
+}
+
+.account-signout span {
+  width: 43px;
+  text-align: center;
+  font-size: 27px;
+}
+
+.account-back-shopping {
+  width: 100%;
+  padding: 14px;
+  margin-top: 10px;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--gold);
+  font-weight: bold;
+  font-size: 14px;
+}
+
+@media(max-width:500px) {
+  #customerDashboard {
+    padding: 22px 5% 35px;
+  }
+
+  .account-header h1 {
+    font-size: 27px;
+  }
+
+  .account-menu-item {
+    min-height: 112px;
+  }
+
+  .account-menu-text strong {
+    font-size: 18px;
+  }
+}
+
 </style>
 </head>
 
@@ -1099,6 +1314,132 @@ footer strong {color:var(--gold)}
     <button class="modal-btn" onclick="closeModal('productModal')">Close</button>
   </div>
 </div>
+ 
+<!-- W.M.S CUSTOMER ACCOUNT DASHBOARD -->
+
+<div id="customerDashboard">
+
+  <!-- ACCOUNT HEADER -->
+
+  <div class="account-header">
+    <h1>My Account</h1>
+
+    <div class="account-header-actions">
+      <button onclick="openCustomerNotifications()" aria-label="Notifications">
+        ♧
+      </button>
+
+      <button onclick="openCustomerProfile()" aria-label="My profile">
+        ◎
+      </button>
+    </div>
+  </div>
+
+  <!-- WELCOME -->
+
+  <div class="account-welcome">
+    <h2>Welcome back, <span id="dashboardCustomerName">Customer</span>!</h2>
+    <p>Manage your shopping account.</p>
+  </div>
+
+  <!-- NOTIFICATIONS CARD -->
+
+  <div class="account-notification-card"
+       onclick="openCustomerNotifications()">
+
+    <div class="account-notification-heading">
+      <h3>Notifications</h3>
+      <span class="notification-new">New</span>
+    </div>
+
+    <div class="notification-preview">
+      <span class="notification-icon">♧</span>
+
+      <div>
+        <strong id="latestNotificationTitle">Order updates</strong>
+        <p id="latestNotificationMessage">
+          Your latest account and delivery updates appear here.
+        </p>
+      </div>
+    </div>
+
+    <p class="notification-description">
+      Your latest account and delivery updates appear here.
+    </p>
+
+  </div>
+
+  <!-- ACCOUNT MENU -->
+
+  <div class="account-menu">
+
+    <button class="account-menu-item"
+            onclick="openCustomerOrders()">
+      <span class="account-menu-icon">⬡</span>
+
+      <span class="account-menu-text">
+        <strong>My Orders</strong>
+        <small>View purchases and delivery progress.</small>
+      </span>
+
+      <span class="account-menu-arrow">›</span>
+    </button>
+
+    <button class="account-menu-item"
+            onclick="openCustomerAddresses()">
+      <span class="account-menu-icon">◎</span>
+
+      <span class="account-menu-text">
+        <strong>Delivery Addresses</strong>
+        <small>Save and manage multiple locations.</small>
+      </span>
+
+      <span class="account-menu-arrow">›</span>
+    </button>
+
+    <button class="account-menu-item"
+            onclick="openCustomerWishlist()">
+      <span class="account-menu-icon">♡</span>
+
+      <span class="account-menu-text">
+        <strong>My Wishlist</strong>
+        <small>View products you've saved.</small>
+      </span>
+
+      <span class="account-menu-arrow">›</span>
+    </button>
+
+    <button class="account-menu-item"
+            onclick="openCustomerSettings()">
+      <span class="account-menu-icon">⚙</span>
+
+      <span class="account-menu-text">
+        <strong>Account Settings</strong>
+        <small>Manage your account and get support.</small>
+      </span>
+
+      <span class="account-menu-arrow">›</span>
+    </button>
+
+  </div>
+
+  <!-- SIGN OUT -->
+
+  <button class="account-signout"
+          onclick="signOutWmsCustomer()">
+    <span>⇥</span>
+    Sign Out
+  </button>
+
+  <!-- BACK TO SHOPPING -->
+
+  <button class="account-back-shopping"
+          onclick="backToShopping()">
+    ← Back to Shopping
+  </button>
+
+</div>
+
 <!-- W.M.S SUPABASE CONNECTION -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
@@ -1286,9 +1627,117 @@ carousel.addEventListener("touchend",() => {
 
 /* PROFILE AND SETTINGS */
 
-function openProfile() {
+async function openProfile() {
   setActive(4);
-  openModal("profileModal");
+
+  closeModal("profileModal");
+
+  await (window.wmsSessionReady || Promise.resolve());
+
+  if (window.wmsCurrentUser) {
+    showCustomerDashboard();
+  } else {
+    showStorefront();
+    openModal("profileModal");
+  }
+}
+
+/* W.M.S CUSTOMER DASHBOARD NAVIGATION */
+
+function showCustomerDashboard() {
+  const storefrontElements = document.querySelectorAll(
+    "body > header, .promo-area, .ad-box, .search-area, #categories, #products, #deals, footer, .bottom-nav"
+  );
+
+  storefrontElements.forEach(element => {
+    element.style.display = "none";
+  });
+
+  document.getElementById("customerDashboard").style.display = "block";
+
+  document.body.style.paddingBottom = "0";
+
+  const user = window.wmsCurrentUser;
+
+  const customerName =
+    user?.user_metadata?.full_name ||
+    user?.email ||
+    "Customer";
+
+  document.getElementById("dashboardCustomerName").textContent =
+    customerName;
+}
+
+function showStorefront() {
+  const storefrontElements = document.querySelectorAll(
+    "body > header, .promo-area, .ad-box, .search-area, #categories, #products, #deals, footer, .bottom-nav"
+  );
+
+  storefrontElements.forEach(element => {
+    element.style.display = "";
+  });
+
+  document.getElementById("customerDashboard").style.display = "none";
+
+  document.body.style.paddingBottom = "";
+}
+
+/* BACK TO SHOPPING */
+
+function backToShopping() {
+  showStorefront();
+  setActive(0);
+  window.scrollTo(0, 0);
+}
+
+/* CUSTOMER SIGN OUT */
+
+async function signOutWmsCustomer() {
+  if (!confirm("Are you sure you want to sign out?")) return;
+
+  try {
+    const { error } = await window.wmsClient.auth.signOut();
+
+    if (error) throw error;
+
+    window.wmsCurrentUser = null;
+    window.wmsCurrentSession = null;
+
+    showStorefront();
+    setActive(0);
+
+    showToast("You have signed out successfully.");
+
+  } catch (error) {
+    console.error("W.M.S sign-out error:", error);
+    alert("Sign out failed: " + error.message);
+  }
+}
+
+/* TEMPORARY SECTION CONNECTIONS */
+
+function openCustomerNotifications() {
+  showToast("Notifications will be connected in its own page.");
+}
+
+function openCustomerProfile() {
+  showToast("Customer profile details will be added next.");
+}
+
+function openCustomerOrders() {
+  showToast("My Orders will be connected next.");
+}
+
+function openCustomerAddresses() {
+  showToast("Delivery Addresses will be connected next.");
+}
+
+function openCustomerWishlist() {
+  showToast("Wishlist will be connected next.");
+}
+
+function openCustomerSettings() {
+  openModal("settingsModal");
 }
 
 function openSettings() {
@@ -1683,7 +2132,7 @@ if (window.wmsClient) {
     }
   );
 
-  initializeWmsSession();
+  window.wmsSessionReady = initializeWmsSession();
 
 } else {
   console.error("W.M.S Supabase client unavailable.");
