@@ -1343,21 +1343,30 @@ footer strong {color:var(--gold)}
 
 <div id="customerDashboard">
 
-  <!-- ACCOUNT HEADER -->
+    <!-- ACCOUNT HEADER -->
 
   <div class="account-header">
     <h1>My Account</h1>
 
-    <button class="account-notification-button"
-        onclick="openCustomerNotifications()"
-        aria-label="Notifications">
-  ♧
-  <span id="notificationDot" class="notification-dot" hidden></span>
-    </button>
+    <div class="account-header-actions">
+
+      <button class="account-notification-button"
+              onclick="openCustomerNotifications()"
+              aria-label="Notifications">
+        ♧
+        <span id="notificationDot" class="notification-dot" hidden></span>
+      </button>
 
       <button onclick="openCustomerProfile()" aria-label="My profile">
-        ◎
+  <svg width="25" height="25" viewBox="0 0 24 24"
+       fill="none" stroke="currentColor"
+       stroke-width="1.7" stroke-linecap="round"
+       stroke-linejoin="round">
+    <circle cx="12" cy="8" r="4"/>
+    <path d="M4 21c0-4.2 3.6-7 8-7s8 2.8 8 7"/>
+  </svg>
       </button>
+
     </div>
   </div>
 
@@ -1368,32 +1377,29 @@ footer strong {color:var(--gold)}
     <p>Manage your shopping account.</p>
   </div>
 
-  <!-- NOTIFICATIONS CARD -->
+  <!-- CUSTOMER SUPPORT -->
 
-  <div class="account-notification-card"
-       onclick="openCustomerNotifications()">
+<div class="account-support">
 
-    <div class="account-notification-heading">
-      <h3>Notifications</h3>
-      <span class="notification-new">New</span>
-    </div>
+  <h3>Need Assistance?</h3>
 
-    <div class="notification-preview">
-      <span class="notification-icon">♧</span>
+  <div class="account-support-actions">
 
-      <div>
-        <strong id="latestNotificationTitle">Order updates</strong>
-        <p id="latestNotificationMessage">
-          Your latest account and delivery updates appear here.
-        </p>
-      </div>
-    </div>
+    <button class="support-call"
+            onclick="callWmsSupport()">
+      <span>☎</span>
+      Call Us
+    </button>
 
-    <p class="notification-description">
-      Your latest account and delivery updates appear here.
-    </p>
+    <button class="support-whatsapp"
+            onclick="openWmsWhatsApp()">
+      <span>☏</span>
+      WhatsApp
+    </button>
 
   </div>
+
+</div>
 
   <!-- ACCOUNT MENU -->
 
