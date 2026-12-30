@@ -622,64 +622,30 @@ footer strong {color:var(--gold)}
   font-size: 13px;
 }
 
-/* NOTIFICATION CARD */
+<!-- CUSTOMER SUPPORT -->
 
-.account-notification-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 17px;
-  padding: 21px;
-  margin-bottom: 28px;
-  cursor: pointer;
-}
+<div class="account-support">
 
-.account-notification-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 25px;
-}
+  <h3>Need Assistance?</h3>
 
-.account-notification-heading h3 {
-  font-size: 20px;
-}
+  <div class="account-support-actions">
 
-.notification-new {
-  background: rgba(57, 255, 87, .12);
-  color: #39d66b;
-  padding: 6px 13px;
-  border-radius: 20px;
-  font-weight: bold;
-  font-size: 13px;
-}
+    <button class="support-call"
+            onclick="callWmsSupport()">
+      <span>☎</span>
+      Call Us
+    </button>
 
-.notification-preview {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-}
+    <button class="support-whatsapp"
+            onclick="openWmsWhatsApp()">
+      <span>☏</span>
+      WhatsApp
+    </button>
 
-.notification-icon {
-  color: #39d66b;
-  font-size: 27px;
-}
+  </div>
 
-.notification-preview strong {
-  display: block;
-  font-size: 17px;
-  margin-bottom: 7px;
-}
-
-.notification-preview p,
-.notification-description {
-  color: var(--muted);
-  line-height: 1.6;
-  font-size: 14px;
-}
-
-.notification-description {
-  margin-top: 17px;
-}
+</div>
+  
 
 /* ACCOUNT MENU */
 
@@ -782,6 +748,64 @@ footer strong {color:var(--gold)}
   .account-menu-text strong {
     font-size: 18px;
   }
+}
+
+/* W.M.S CUSTOMER SUPPORT */
+
+.account-support {
+  margin: 25px -5% 28px;
+  padding: 22px 5%;
+  background: var(--surface);
+}
+
+.account-support h3 {
+  color: var(--muted);
+  font-size: 15px;
+  margin-bottom: 17px;
+}
+
+.account-support-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.account-support-actions button {
+  min-height: 65px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.support-call {
+  background: var(--gold);
+  color: #080808;
+  border: 1px solid var(--gold);
+}
+
+.support-whatsapp {
+  background: transparent;
+  color: #25D366;
+  border: 1px solid #25D366;
+}
+
+.account-notification-button {
+  position: relative;
+}
+
+.notification-dot {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ef3030;
+  border: 2px solid var(--bg);
 }
 
 </style>
@@ -1324,10 +1348,12 @@ footer strong {color:var(--gold)}
   <div class="account-header">
     <h1>My Account</h1>
 
-    <div class="account-header-actions">
-      <button onclick="openCustomerNotifications()" aria-label="Notifications">
-        ♧
-      </button>
+    <button class="account-notification-button"
+        onclick="openCustomerNotifications()"
+        aria-label="Notifications">
+  ♧
+  <span id="notificationDot" class="notification-dot" hidden></span>
+    </button>
 
       <button onclick="openCustomerProfile()" aria-label="My profile">
         ◎
@@ -1641,9 +1667,30 @@ async function openProfile() {
     openModal("profileModal");
   }
 }
+  
+/* W.M.S CUSTOMER SUPPORT CONTACT */
 
+function callWmsSupport() {
+  window.location.href = "tel:+2348068457474";
+}
+
+function openWmsWhatsApp() {
+  window.open(
+    "https://wa.me/2348068457474",
+    "_blank"
+  );
+}
+  
 /* W.M.S CUSTOMER DASHBOARD NAVIGATION */
+  
+function updateWmsNotificationIndicator(unreadCount) {
+  const dot = document.getElementById("notificationDot");
 
+  if (dot) {
+    dot.hidden = unreadCount <= 0;
+  }
+}
+  
 function showCustomerDashboard() {
   const storefrontElements = document.querySelectorAll(
     "body > header, .promo-area, .ad-box, .search-area, #categories, #products, #deals, footer, .bottom-nav"
