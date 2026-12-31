@@ -1847,11 +1847,11 @@ footer strong {color:var(--gold)}
   
 /* RESTORE SHOPPING CART PAGE AFTER REFRESH */
 
-if (sessionStorage.getItem("wms-cart-page-open") === "true") {
-  window.addEventListener("load", function () {
+window.addEventListener("load", function () {
+  if (sessionStorage.getItem("wms-cart-page-open") === "true") {
     showCart();
-  });
-}
+  }
+});
 </script>
 <script>
 /* PHASE 1: STOREFRONT FRONT-END ONLY. SUPABASE WILL BE CONNECTED IN PHASE 2. */
