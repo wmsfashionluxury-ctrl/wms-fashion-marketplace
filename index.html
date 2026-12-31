@@ -1844,6 +1844,14 @@ footer strong {color:var(--gold)}
   } else {
     console.error("W.M.S Supabase configuration missing.");
   }
+  
+/* RESTORE SHOPPING CART PAGE AFTER REFRESH */
+
+if (sessionStorage.getItem("wms-cart-page-open") === "true") {
+  window.addEventListener("load", function () {
+    showCart();
+  });
+}
 </script>
 <script>
 /* PHASE 1: STOREFRONT FRONT-END ONLY. SUPABASE WILL BE CONNECTED IN PHASE 2. */
@@ -2675,6 +2683,7 @@ function addToCart(name) {
   showToast(name + " added to your cart.");
 }
 
+
 function showCart() {
   renderCart();
 
@@ -2683,9 +2692,20 @@ function showCart() {
   if (cartPage) {
     cartPage.hidden = false;
     document.body.style.overflow = "hidden";
+    sessionStorage.setItem("wms-cart-page-open", "true");
   }
 }
 
+function closeCartPage() {
+  const cartPage = document.getElementById("cartPage");
+
+  if (cartPage) {
+    cartPage.hidden = true;
+    document.body.style.overflow = "";
+    sessionStorage.removeItem("wms-cart-page-open");
+  }
+}
+  
 function closeCartPage() {
   const cartPage = document.getElementById("cartPage");
 
