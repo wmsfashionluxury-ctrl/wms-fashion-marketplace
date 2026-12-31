@@ -1335,8 +1335,46 @@ footer strong {color:var(--gold)}
   </div>
 </div>
 
+<!-- W.M.S PASSWORD RECOVERY MODAL -->
+
+<div class="modal" id="passwordRecoveryModal">
+  <div class="modal-content">
+    <h2>Reset Password</h2>
+
+    <p>
+      Enter your registered email address.
+      We'll send you a password reset link.
+    </p>
+
+    <form onsubmit="sendWmsPasswordReset(event)">
+
+      <input
+        type="email"
+        id="recoveryEmail"
+        placeholder="Email address"
+        autocomplete="email"
+        required
+      >
+
+      <button class="modal-btn" type="submit">
+        Send Reset Link
+      </button>
+
+    </form>
+
+    <button
+      class="close-btn"
+      onclick="closeModal('passwordRecoveryModal')"
+    >
+      Close
+    </button>
+
+  </div>
+</div>
+
 
 <!-- LOGIN -->
+
 
 <div class="modal" id="loginModal">
   <div class="modal-content">
@@ -1359,6 +1397,14 @@ footer strong {color:var(--gold)}
         autocomplete="current-password"
         required
       >
+
+      <div
+        class="modal-link"
+        onclick="openWmsPasswordRecovery()"
+        style="text-align:right;margin:8px 0 15px;"
+      >
+        Forgot Password?
+      </div>
 
       <button class="modal-btn" type="submit">
         Sign In
@@ -2026,6 +2072,75 @@ function showLogin() {
   openModal("loginModal");
 }
 
+
+/* W.M.S PASSWORD RECOVERY */
+
+function openWmsPasswordRecovery() {
+  const loginEmail =
+    document.getElementById("loginEmail").value.trim();
+
+  document.getElementById("recoveryEmail").value =
+    loginEmail;
+
+  closeModal("loginModal");
+  openModal("passwordRecoveryModal");
+}
+
+async function sendWmsPasswordReset(event) {
+  event.preventDefault();
+
+  if (!window.wmsClient) {
+    alert("Connection error. Please try again later.");
+    return;
+  }
+
+  const email = document
+    .getElementById("recoveryEmail")
+    .value.trim();
+
+  const button = event.target.querySelector(
+    'button[type="submit"]'
+  );
+
+  const originalText = button.textContent;
+
+  button.disabled = true;
+  button.textContent = "Sending...";
+
+  try {
+    const { error } =
+      await window.wmsClient.auth.resetPasswordForEmail(
+        email,
+        {
+          redirectTo: new URL(
+            "update-password.html",
+            window.location.href
+          ).href
+        }
+      );
+
+    if (error) throw error;
+
+    alert(
+      "If an account exists for this email, a password reset link will be sent. Please check your inbox."
+    );
+
+    event.target.reset();
+    closeModal("passwordRecoveryModal");
+
+  } catch (error) {
+    console.error("W.M.S password recovery error:", error);
+
+    alert(
+      "Unable to send the reset link: " + error.message
+    );
+
+  } finally {
+    button.disabled = false;
+    button.textContent = originalText;
+  }
+}
+  
 async function registerWmsAccount(event) {
   event.preventDefault();
 
