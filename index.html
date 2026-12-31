@@ -2705,16 +2705,6 @@ function closeCartPage() {
     sessionStorage.removeItem("wms-cart-page-open");
   }
 }
-  
-function closeCartPage() {
-  const cartPage = document.getElementById("cartPage");
-
-  if (cartPage) {
-    cartPage.hidden = true;
-    document.body.style.overflow = "";
-  }
-}
-
 
 function renderCart() {
   const list = document.getElementById("cartItemsList");
