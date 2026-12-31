@@ -1189,17 +1189,21 @@ footer strong {color:var(--gold)}
   </div>
 </div>
 
-
-<!-- SETTINGS -->
+<!-- W.M.S ACCOUNT SETTINGS -->
 
 <div class="modal" id="settingsModal">
   <div class="modal-content">
-    <h2>Settings</h2>
-    <p>Customize your W.M.S experience.</p>
+
+    <h2>Account Settings</h2>
+    <p>Manage your W.M.S account preferences.</p>
 
     <div class="settings-option">
       <span>Appearance</span>
-      <button id="settingsThemeBtn" onclick="toggleTheme()">
+
+      <button
+        id="settingsThemeBtn"
+        onclick="toggleTheme()"
+      >
         White Theme
       </button>
     </div>
@@ -1209,9 +1213,23 @@ footer strong {color:var(--gold)}
       <strong id="currentTheme">Black & Gold</strong>
     </div>
 
-    <button class="close-btn" onclick="closeModal('settingsModal')">
+    <div class="settings-option">
+      <span>Security</span>
+
+      <button
+        onclick="openWmsChangePassword()"
+      >
+        Change Password
+      </button>
+    </div>
+
+    <button
+      class="close-btn"
+      onclick="closeModal('settingsModal')"
+    >
       Close Settings
     </button>
+
   </div>
 </div>
 
@@ -1274,6 +1292,60 @@ footer strong {color:var(--gold)}
     <button
       class="close-btn"
       onclick="closeModal('customerProfileModal')">
+      Close
+    </button>
+
+  </div>
+</div>
+
+  
+<!-- W.M.S CHANGE PASSWORD MODAL -->
+
+<div class="modal" id="changePasswordModal">
+  <div class="modal-content">
+
+    <h2>Change Password</h2>
+
+    <p>Enter your current password and choose a new one.</p>
+
+    <form onsubmit="changeWmsPassword(event)">
+
+      <input
+        type="password"
+        id="currentWmsPassword"
+        placeholder="Current password"
+        autocomplete="current-password"
+        required
+      >
+
+      <input
+        type="password"
+        id="newWmsPassword"
+        placeholder="New password"
+        autocomplete="new-password"
+        minlength="8"
+        required
+      >
+
+      <input
+        type="password"
+        id="confirmWmsPassword"
+        placeholder="Confirm new password"
+        autocomplete="new-password"
+        minlength="8"
+        required
+      >
+
+      <button class="modal-btn" type="submit">
+        Update Password
+      </button>
+
+    </form>
+
+    <button
+      class="close-btn"
+      onclick="closeModal('changePasswordModal')"
+    >
       Close
     </button>
 
@@ -2140,7 +2212,103 @@ async function sendWmsPasswordReset(event) {
     button.textContent = originalText;
   }
 }
+
   
+/* W.M.S CHANGE PASSWORD */
+
+function openWmsChangePassword() {
+  if (!window.wmsCurrentUser) {
+    showToast("Please sign in to change your password.");
+    return;
+  }
+
+  document.getElementById("currentWmsPassword").value = "";
+  document.getElementById("newWmsPassword").value = "";
+  document.getElementById("confirmWmsPassword").value = "";
+
+  closeModal("settingsModal");
+  openModal("changePasswordModal");
+}
+
+async function changeWmsPassword(event) {
+  event.preventDefault();
+
+  const user = window.wmsCurrentUser;
+
+  if (!user || !user.email) {
+    alert("Please sign in again.");
+    return;
+  }
+
+  const currentPassword =
+    document.getElementById("currentWmsPassword").value;
+
+  const newPassword =
+    document.getElementById("newWmsPassword").value;
+
+  const confirmPassword =
+    document.getElementById("confirmWmsPassword").value;
+
+  if (newPassword.length < 8) {
+    alert("Your new password must contain at least 8 characters.");
+    return;
+  }
+
+  if (newPassword !== confirmPassword) {
+    alert("Your new passwords do not match.");
+    return;
+  }
+
+  if (newPassword === currentPassword) {
+    alert("Your new password must be different from your current password.");
+    return;
+  }
+
+  const form = event.target;
+  const button = form.querySelector('button[type="submit"]');
+  const originalText = button.textContent;
+
+  button.disabled = true;
+  button.textContent = "Updating...";
+
+  try {
+    // Verify the current password first.
+
+    const { error: loginError } =
+      await window.wmsClient.auth.signInWithPassword({
+        email: user.email,
+        password: currentPassword
+      });
+
+    if (loginError) {
+      throw new Error("Your current password is incorrect.");
+    }
+
+    // Update the password.
+
+    const { error: updateError } =
+      await window.wmsClient.auth.updateUser({
+        password: newPassword
+      });
+
+    if (updateError) throw updateError;
+
+    form.reset();
+
+    closeModal("changePasswordModal");
+
+    showToast("Your password has been changed successfully!");
+
+  } catch (error) {
+    console.error("W.M.S change password error:", error);
+    alert(error.message);
+
+  } finally {
+    button.disabled = false;
+    button.textContent = originalText;
+  }
+}
+
 async function registerWmsAccount(event) {
   event.preventDefault();
 
