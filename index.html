@@ -1215,6 +1215,71 @@ footer strong {color:var(--gold)}
   </div>
 </div>
 
+<!-- W.M.S CUSTOMER PROFILE MODAL -->
+
+<div class="modal" id="customerProfileModal">
+  <div class="modal-content">
+
+    <h2>My Profile</h2>
+    <p>Manage your personal information.</p>
+
+    <div class="profile-form">
+
+      <label for="customerProfileName">
+        Full Name
+      </label>
+      <input
+        type="text"
+        id="customerProfileName"
+        placeholder="Your full name"
+        disabled
+      >
+
+      <label for="customerProfileEmail">
+        Email Address
+      </label>
+      <input
+        type="email"
+        id="customerProfileEmail"
+        disabled
+      >
+
+      <label for="customerProfilePhone">
+        Phone Number
+      </label>
+      <input
+        type="tel"
+        id="customerProfilePhone"
+        placeholder="Your phone number"
+        disabled
+      >
+
+    </div>
+
+    <button
+      class="modal-btn"
+      id="editCustomerProfileBtn"
+      onclick="enableCustomerProfileEditing()">
+      Edit Profile
+    </button>
+
+    <button
+      class="modal-btn"
+      id="saveCustomerProfileBtn"
+      onclick="saveCustomerProfile()"
+      style="display:none">
+      Save Changes
+    </button>
+
+    <button
+      class="close-btn"
+      onclick="closeModal('customerProfileModal')">
+      Close
+    </button>
+
+  </div>
+</div>
+
 <!-- REGISTRATION -->
 
 <div class="modal" id="registerModal">
@@ -1804,9 +1869,129 @@ function openCustomerNotifications() {
   window.location.href = "./notifications.html";
 }
 
-function openCustomerProfile() {
-  showToast("Customer profile details will be added next.");
+
+/* W.M.S CUSTOMER PROFILE */
+
+async function openCustomerProfile() {
+  const user = window.wmsCurrentUser;
+
+  if (!user) {
+    showToast("Please sign in to view your profile.");
+    return;
+  }
+
+  try {
+    const { data, error } = await window.wmsClient
+      .from("profiles")
+      .select("full_name, phone")
+      .eq("id", user.id)
+      .single();
+
+    if (error) throw error;
+
+    document.getElementById("customerProfileName").value =
+      data.full_name || "";
+
+    document.getElementById("customerProfileEmail").value =
+      user.email || "";
+
+    document.getElementById("customerProfilePhone").value =
+      data.phone || "";
+
+    document.getElementById("customerProfileName").disabled = true;
+    document.getElementById("customerProfilePhone").disabled = true;
+
+    document.getElementById("editCustomerProfileBtn").style.display =
+      "block";
+
+    document.getElementById("saveCustomerProfileBtn").style.display =
+      "none";
+
+    openModal("customerProfileModal");
+
+  } catch (error) {
+    console.error("W.M.S profile loading error:", error);
+    alert("Unable to load your profile: " + error.message);
+  }
 }
+
+function enableCustomerProfileEditing() {
+  document.getElementById("customerProfileName").disabled = false;
+  document.getElementById("customerProfilePhone").disabled = false;
+
+  document.getElementById("editCustomerProfileBtn").style.display =
+    "none";
+
+  document.getElementById("saveCustomerProfileBtn").style.display =
+    "block";
+}
+
+async function saveCustomerProfile() {
+  const user = window.wmsCurrentUser;
+
+  if (!user) {
+    alert("Please sign in again.");
+    return;
+  }
+
+  const fullName = document
+    .getElementById("customerProfileName")
+    .value.trim();
+
+  const phone = document
+    .getElementById("customerProfilePhone")
+    .value.trim();
+
+  if (!fullName) {
+    alert("Please enter your full name.");
+    return;
+  }
+
+  const button = document.getElementById("saveCustomerProfileBtn");
+
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  try {
+    const { error } = await window.wmsClient
+      .from("profiles")
+      .update({
+        full_name: fullName,
+        phone: phone
+      })
+      .eq("id", user.id);
+
+    if (error) throw error;
+
+    // Update the current dashboard name
+    user.user_metadata = {
+      ...user.user_metadata,
+      full_name: fullName
+    };
+
+    document.getElementById("dashboardCustomerName").textContent =
+      fullName;
+
+    document.getElementById("customerProfileName").disabled = true;
+    document.getElementById("customerProfilePhone").disabled = true;
+
+    document.getElementById("editCustomerProfileBtn").style.display =
+      "block";
+
+    button.style.display = "none";
+
+    showToast("Profile updated successfully!");
+
+  } catch (error) {
+    console.error("W.M.S profile update error:", error);
+    alert("Unable to save your profile: " + error.message);
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "Save Changes";
+  }
+}
+
 
 function openCustomerOrders() {
   showToast("My Orders will be connected next.");
