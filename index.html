@@ -2489,11 +2489,16 @@ function showCart() {
   openModal("cartModal");
 }
 
+
 function renderCart() {
   const list = document.getElementById("cartItemsList");
 
+  const hasUnconfirmedPrices = cartItems.some(
+    item => item.price === null || item.price === undefined
+  );
+
   const total = cartItems.reduce(
-    (sum,item) => sum + (item.price || 0) * item.quantity,
+    (sum, item) => sum + (Number(item.price) || 0) * item.quantity,
     0
   );
 
@@ -2502,7 +2507,10 @@ function renderCart() {
       ? "Review your selected items below."
       : "Your cart is currently empty.";
 
-  document.getElementById("cartTotal").textContent = money(total);
+  document.getElementById("cartTotal").textContent =
+    hasUnconfirmedPrices
+      ? money(total) + " + price pending"
+      : money(total);
 
   if (!cartItems.length) {
     list.innerHTML =
@@ -2510,11 +2518,11 @@ function renderCart() {
     return;
   }
 
-  list.innerHTML = cartItems.map((item,index) => `
+  list.innerHTML = cartItems.map((item, index) => `
     <div class="cart-line">
       <div>
         <strong>${escapeHTML(item.name)}</strong>
-        <small>${item.price ? money(item.price) : "Price to be confirmed"}</small>
+        <small>${item.price != null ? money(item.price) : "Price to be confirmed"}</small>
       </div>
 
       <div class="cart-line-actions">
