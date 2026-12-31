@@ -2127,9 +2127,23 @@ function showCustomerDashboard() {
 }
 
 function showStorefront() {
+
+  document.documentElement.classList.remove(
+    "returning-to-account"
+  );
+
   const storefrontElements = document.querySelectorAll(
     "body > header, .promo-area, .ad-box, .search-area, #categories, #products, #deals, footer, .bottom-nav"
   );
+
+  storefrontElements.forEach(element => {
+    element.style.display = "";
+  });
+
+  document.getElementById("customerDashboard").style.display = "none";
+
+  document.body.style.paddingBottom = "";
+}
 
   storefrontElements.forEach(element => {
     element.style.display = "";
