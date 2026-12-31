@@ -209,7 +209,8 @@
   let notificationClient = null;
 
   function goBackToAccount() {
-    window.location.href = "./index.html";
+  sessionStorage.setItem("wmsLastView", "account");
+  window.location.replace("./index.html?view=account");
   }
 
   function showNotificationError(message) {
