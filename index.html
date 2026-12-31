@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <script>
+if (window.location.search.includes("view=account")) {
+  document.documentElement.classList.add("returning-to-account");
+}
+  </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#080808">
@@ -946,7 +951,19 @@ footer strong {color:var(--gold)}
   width: 100%;
   margin-top: 12px;
 }
+/* PREVENT STOREFRONT FLASH WHEN RETURNING TO ACCOUNT */
 
+html.returning-to-account body > header,
+html.returning-to-account .promo-area,
+html.returning-to-account .ad-box,
+html.returning-to-account .search-area,
+html.returning-to-account #categories,
+html.returning-to-account #products,
+html.returning-to-account #deals,
+html.returning-to-account footer,
+html.returning-to-account .bottom-nav {
+  display: none !important;
+}
 </style>
 </head>
 
@@ -2923,6 +2940,12 @@ if (window.wmsCurrentUser) {
   showCustomerDashboard();
 } else if (!window.wmsCurrentUser) {
   sessionStorage.removeItem("wmsLastView");
+
+  document.documentElement.classList.remove(
+    "returning-to-account"
+  );
+
+  showStorefront();
     }
     
     console.log(
