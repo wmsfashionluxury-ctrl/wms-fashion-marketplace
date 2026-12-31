@@ -808,6 +808,144 @@ footer strong {color:var(--gold)}
   border: 2px solid var(--bg);
 }
 
+  
+/* W.M.S FULL SHOPPING CART PAGE */
+
+.cart-page[hidden] {
+  display: none !important;
+}
+
+.cart-page {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow-y: auto;
+  background: var(--bg, #111111);
+  color: var(--text, #ffffff);
+  padding: 22px 18px 35px;
+  box-sizing: border-box;
+}
+
+.cart-page-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.cart-page-header button {
+  width: 43px;
+  height: 43px;
+  border: 1px solid #d4af37;
+  border-radius: 12px;
+  background: transparent;
+  color: #d4af37;
+  font-size: 25px;
+  cursor: pointer;
+}
+
+.cart-page-header h2 {
+  margin: 0;
+  color: #d4af37;
+  font-size: 23px;
+}
+
+.cart-page > p {
+  color: #999;
+  margin-bottom: 22px;
+}
+
+.cart-page .cart-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.cart-page .cart-line {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px;
+  border: 1px solid rgba(212,175,55,.25);
+  border-radius: 15px;
+  background: rgba(255,255,255,.035);
+}
+
+.cart-product-image {
+  width: 90px;
+  height: 100px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #222;
+}
+
+.cart-product-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.cart-product-info strong {
+  display: block;
+  margin-bottom: 7px;
+}
+
+.cart-product-info small {
+  display: block;
+  color: #d4af37;
+  margin-bottom: 12px;
+}
+
+.cart-line-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+
+.cart-line-actions button {
+  width: 32px;
+  height: 32px;
+  border: 1px solid #d4af37;
+  border-radius: 8px;
+  background: transparent;
+  color: #d4af37;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.cart-line-actions span {
+  font-weight: bold;
+}
+
+.cart-page-summary {
+  position: sticky;
+  bottom: 0;
+  margin-top: 25px;
+  padding: 18px 0 10px;
+  background: var(--bg, #111111);
+  border-top: 1px solid rgba(212,175,55,.5);
+}
+
+.cart-page-summary .cart-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 13px 0;
+}
+
+.cart-page-summary .cart-note {
+  color: #999;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.cart-page-summary button {
+  width: 100%;
+  margin-top: 12px;
+}
+
 </style>
 </head>
 
@@ -1494,23 +1632,54 @@ footer strong {color:var(--gold)}
 </div>
 
 
-<!-- SHOPPING CART -->
 
-<div class="modal" id="cartModal">
-  <div class="modal-content">
-    <h2>Your Shopping Cart</h2>
-    <p id="cartSummary">Your selected items will appear here.</p>
-    <div id="cartItemsList" class="cart-items-list"></div>
+<!-- W.M.S FULL SHOPPING CART PAGE -->
+
+<section id="cartPage" class="cart-page" hidden>
+
+  <div class="cart-page-header">
+    <button onclick="closeCartPage()" aria-label="Back to shopping">
+      ←
+    </button>
+
+    <h2>My Shopping Cart</h2>
+  </div>
+
+  <p id="cartSummary">
+    Review your selected items below.
+  </p>
+
+  <div id="cartItemsList" class="cart-items-list">
+  </div>
+
+  <div class="cart-page-summary">
+
+    <div class="cart-total-row">
+      <span>Subtotal</span>
+      <strong id="cartSubtotal">₦0</strong>
+    </div>
+
     <div class="cart-total-row">
       <span>Estimated total</span>
       <strong id="cartTotal">₦0</strong>
     </div>
-    <p class="cart-note">Items marked “Price coming soon” need price confirmation from W.M.S before an order can be completed.</p>
-    <button class="modal-btn" onclick="startCheckout()">Continue to Checkout</button>
-    <button class="modal-btn secondary-btn" onclick="closeModal('cartModal')">Continue Shopping</button>
-    <button class="close-btn" onclick="clearCart()">Clear Cart</button>
+
+    <p class="cart-note">
+      Items without confirmed prices will be confirmed by W.M.S before an order is completed.
+    </p>
+
+    <button class="modal-btn" onclick="startCheckout()">
+      Proceed to Checkout
+    </button>
+
+    <button class="modal-btn secondary-btn"
+      onclick="clearCart()">
+      Clear Cart
+    </button>
+
   </div>
-</div>
+
+</section>
 
 <!-- PRODUCT DETAILS -->
 
@@ -2439,12 +2608,24 @@ document.querySelectorAll(".modal").forEach(modal => {
 
 /* SHOPPING CART — LOCAL FRONT-END PROTOTYPE ONLY */
 
+
 const productPrices = {
   "Premium Sneakers": 35000,
   "Luxury Handbag": 48000,
   "Classic Wristwatch": 64000
 };
 
+const productImages = {
+  "Premium Sneakers":
+    "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600",
+
+  "Luxury Handbag":
+    "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600",
+
+  "Classic Wristwatch":
+    "https://images.unsplash.com/photo-1523170335258-f5ed11844a49?w=600"
+};
+  
 let cartItems = [];
 
 try {
@@ -2467,6 +2648,7 @@ function updateCartCount() {
   document.getElementById("cartCount").textContent = count;
 }
 
+
 function addToCart(name) {
   const existing = cartItems.find(item => item.name === name);
 
@@ -2475,8 +2657,9 @@ function addToCart(name) {
   } else {
     cartItems.push({
       name,
-      quantity:1,
-      price:productPrices[name] || null
+      quantity: 1,
+      price: productPrices[name] ?? null,
+      image: productImages[name] || ""
     });
   }
 
@@ -2486,7 +2669,22 @@ function addToCart(name) {
 
 function showCart() {
   renderCart();
-  openModal("cartModal");
+
+  const cartPage = document.getElementById("cartPage");
+
+  if (cartPage) {
+    cartPage.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+}
+
+function closeCartPage() {
+  const cartPage = document.getElementById("cartPage");
+
+  if (cartPage) {
+    cartPage.hidden = true;
+    document.body.style.overflow = "";
+  }
 }
 
 
@@ -2504,8 +2702,10 @@ function renderCart() {
 
   document.getElementById("cartSummary").textContent =
     cartItems.length
-      ? "Review your selected items below."
+      ? "You have " + cartItems.reduce((sum, item) => sum + item.quantity, 0) + " item(s) in your cart."
       : "Your cart is currently empty.";
+
+  document.getElementById("cartSubtotal").textContent = money(total);
 
   document.getElementById("cartTotal").textContent =
     hasUnconfirmedPrices
@@ -2520,20 +2720,39 @@ function renderCart() {
 
   list.innerHTML = cartItems.map((item, index) => `
     <div class="cart-line">
-      <div>
+
+      <img
+        class="cart-product-image"
+        src="${item.image || ""}"
+        alt="${escapeHTML(item.name)}"
+        onerror="this.style.display='none'"
+      >
+
+      <div class="cart-product-info">
         <strong>${escapeHTML(item.name)}</strong>
-        <small>${item.price != null ? money(item.price) : "Price to be confirmed"}</small>
+
+        <small>
+          ${item.price != null ? money(item.price) : "Price to be confirmed"}
+        </small>
+
+        <div class="cart-line-actions">
+          <button aria-label="Decrease quantity"
+            onclick="changeQuantity(${index},-1)">−</button>
+
+          <span>${item.quantity}</span>
+
+          <button aria-label="Increase quantity"
+            onclick="changeQuantity(${index},1)">+</button>
+
+          <button aria-label="Remove item"
+            onclick="removeCartItem(${index})">×</button>
+        </div>
       </div>
 
-      <div class="cart-line-actions">
-        <button aria-label="Decrease quantity" onclick="changeQuantity(${index},-1)">−</button>
-        <span>${item.quantity}</span>
-        <button aria-label="Increase quantity" onclick="changeQuantity(${index},1)">+</button>
-        <button aria-label="Remove item" onclick="removeCartItem(${index})">×</button>
-      </div>
     </div>
   `).join("");
 }
+
 
 function escapeHTML(value) {
   return String(value).replace(/[&<>"']/g, char => ({
@@ -2564,9 +2783,10 @@ function removeCartItem(index) {
   renderCart();
 }
 
+
 function clearCart() {
   if (!cartItems.length) {
-    closeModal("cartModal");
+    closeCartPage();
     return;
   }
 
@@ -2576,7 +2796,7 @@ function clearCart() {
   saveCart();
   renderCart();
 }
-
+  
 function startCheckout() {
   if (!cartItems.length) {
     showToast("Your cart is empty.");
